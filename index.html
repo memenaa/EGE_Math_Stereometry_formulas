@@ -121,6 +121,7 @@ footer{text-align:center;padding:2rem;border-top:1px solid var(--lav-light);font
   border-radius:20px;padding:8px 16px;font-size:13px;font-weight:500;z-index:200;
   box-shadow:0 4px 20px rgba(61,47,142,.28);display:flex;align-items:center;gap:6px}
 .score-chip span{opacity:.7;font-weight:300}
+.chip-divider{width:1px;height:14px;background:rgba(255,255,255,.3);margin:0 4px}
 </style>
 </head>
 <body>
@@ -152,6 +153,8 @@ footer{text-align:center;padding:2rem;border-top:1px solid var(--lav-light);font
 
 <div class="score-chip">
   <span>Угадано</span> <strong id="chip-open">0</strong>&nbsp;/&nbsp;<span id="chip-total">18</span>
+  <div class="chip-divider"></div>
+  <span>Ошибок</span> <strong id="chip-mistakes" style="color:#ffb3b3">0</strong>
 </div>
 
 <div class="overlay" id="overlay" onclick="closeModal(event)">
@@ -333,6 +336,7 @@ const SHAPES=[
 const ALL_FORMULAS=SHAPES.flatMap(s=>s.formulas.map(f=>({...f,shape:s.id,shapeName:s.name})));
 const LETTERS=["А","Б","В","Г"];
 let guessed=new Set();
+let mistakes=0;
 let quizTarget=null;
 let currentChoices=null;
 
@@ -370,7 +374,7 @@ function renderCards(){
 }
 
 function revealAll(){SHAPES.forEach(s=>s.formulas.forEach((_,i)=>guessed.add(s.id+"_"+i)));renderCards()}
-function hideAll(){guessed.clear();renderCards()}
+function hideAll(){guessed.clear();mistakes=0;renderCards()}
 
 function updateCount(){
   const c=guessed.size;
@@ -378,6 +382,7 @@ function updateCount(){
   document.getElementById("chip-open").textContent=c;
   document.getElementById("chip-total").textContent=totalFormulas();
   document.getElementById("total-f").textContent=totalFormulas();
+  document.getElementById("chip-mistakes").textContent=mistakes;
 }
 
 function openQuiz(shapeId,fIdx,choices){
@@ -432,6 +437,8 @@ function checkAnswer(btn){
     }
     document.getElementById("retry-btn").style.display="none";
   } else {
+    mistakes++;
+    updateCount();
     btn.classList.add("wrong","disabled");
     result.textContent="✗ Не верно. Попробуй ещё раз.";
     result.className="modal-result show fail";
